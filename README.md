@@ -1,2 +1,39 @@
-# ptbxl-ecg-pattern-mining
-Data mining on 21,799 clinical 12-lead ECGs (PTB-XL): clustering, association rules and interpretable ML to link patient traits and heart-signal features to cardiac diagnoses. CS505 final project.
+# Mining Patterns in Clinical 12-Lead ECGs (PTB-XL)
+
+CS505 final project. A data-mining study of the PTB-XL dataset that asks:
+**what patterns link patient characteristics, ECG signal measurements and
+cardiac diagnoses, and which features matter most?**
+
+## Dataset
+
+[PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) (PhysioNet, v1.0.3):
+21,799 clinical 10-second 12-lead ECGs from 18,869 patients, labelled by
+cardiologists. This project uses the 100 Hz recordings and the 5 diagnostic
+superclasses: NORM, MI, STTC, CD, HYP.
+
+> Wagner, P., Strodthoff, N., Bousseljot, R.-D., Kreiseler, D., Lunze, F. I.,
+> Samek, W., & Schaeffter, T. (2020). PTB-XL, a large publicly available
+> electrocardiography dataset. *Scientific Data*, 7, 154.
+
+## Pipeline
+
+| Step | Script | Output |
+| --- | --- | --- |
+| 1. Feature table | `src/build_features.py` | `data/features.csv` |
+| 2. Exploration | *coming next* | figures |
+| 3. Clustering and association rules | *coming next* | patient groups, diagnosis rules |
+| 4. Classical models and feature importance | *coming next* | model comparison |
+
+## Setup
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Download and unzip PTB-XL (1.7 GB) into `data/ptb-xl/`, then:
+
+```powershell
+python src/build_features.py --data-dir data/ptb-xl
+```

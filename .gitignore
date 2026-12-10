@@ -1,0 +1,13 @@
+# The dataset is 1.7 GB and public, so it is downloaded, not committed
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+Thumbs.db
+.DS_Store

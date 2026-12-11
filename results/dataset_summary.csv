@@ -1,0 +1,15 @@
+Measure,Value
+ECG records,"21,799"
+Patients,"18,869"
+"Age, median (IQR)",62 (50-72)
+Female,47.9%
+ECGs with more than one diagnosis,23.6%
+ECGs with no superclass label,411
+"Heart rate, median (IQR), bpm",71 (63-82)
+Height missing,68%
+Weight missing,57%
+Normal (NORM),"9,514 (43.6%)"
+Myocardial infarction (MI),"5,469 (25.1%)"
+ST/T change (STTC),"5,235 (24.0%)"
+Conduction disturbance (CD),"4,898 (22.5%)"
+Hypertrophy (HYP),"2,649 (12.2%)"

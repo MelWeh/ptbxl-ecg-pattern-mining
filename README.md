@@ -20,7 +20,7 @@ superclasses: NORM, MI, STTC, CD, HYP.
 | Step | Script | Output |
 | --- | --- | --- |
 | 1. Feature table | `src/build_features.py` | `data/features.csv` |
-| 2. Exploration | *coming next* | figures |
+| 2. Exploration | `src/explore.py` | `figures/*.png`, `results/dataset_summary.csv` |
 | 3. Clustering and association rules | *coming next* | patient groups, diagnosis rules |
 | 4. Classical models and feature importance | *coming next* | model comparison |
 
@@ -36,4 +36,5 @@ Download and unzip PTB-XL (1.7 GB) into `data/ptb-xl/`, then:
 
 ```powershell
 python src/build_features.py --data-dir data/ptb-xl
+python src/explore.py
 ```

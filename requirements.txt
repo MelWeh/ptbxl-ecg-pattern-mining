@@ -4,6 +4,5 @@ scipy
 scikit-learn
 matplotlib
 seaborn
-mlxtend
 wfdb
 tqdm

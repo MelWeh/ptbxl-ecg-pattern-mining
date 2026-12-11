@@ -23,8 +23,15 @@ Outputs
     results/model_summary.csv       macro AUC with 95% CI per model
     results/feature_importance.csv  permutation importance, every feature
 
+Signal-only ablation (--signal-only)
+    Retrains everything without age and sex, to measure how much of the
+    accuracy comes from the ECG itself. Every output file gets a
+    "_signal_only" suffix so the main results are not overwritten, and
+    results/demographics_effect.csv compares the two runs side by side.
+
 Usage (run from the project root):
-    python src/train_models.py
+    python src/train_models.py                  # full run (do this first)
+    python src/train_models.py --signal-only    # ablation
 """
 
 import argparse
@@ -59,11 +66,23 @@ plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 300, "font.size": 10,
                      "axes.spines.right": False})
 
 
+# Set in main(). For the signal-only run every output file gets a suffix,
+# so it never overwrites the main results, and every title gets a note.
+RUN = {"suffix": "", "note": ""}
+
+
+def tagged(name: str) -> str:
+    """'roc_curves.png' -> 'roc_curves_signal_only.png' in the signal-only run."""
+    stem, ext = name.rsplit(".", 1)
+    return f"{stem}{RUN['suffix']}.{ext}"
+
+
 def save(fig, out_dir: Path, name: str) -> None:
     fig.tight_layout()
-    fig.savefig(out_dir / name, bbox_inches="tight")
+    path = out_dir / tagged(name)
+    fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
-    print(f"  saved {out_dir / name}")
+    print(f"  saved {path}")
 
 
 def pretty(name: str) -> str:
@@ -87,7 +106,7 @@ def pretty(name: str) -> str:
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
-def load_data(path: Path):
+def load_data(path: Path, signal_only: bool = False):
     df = pd.read_csv(path, index_col="ecg_id")
     df = df[df["n_superclasses"] > 0]  # drop the ECGs with no superclass label
 
@@ -106,6 +125,8 @@ def load_data(path: Path):
                   .sum(axis=1) > 0).astype(int)
     # Height/weight are left out (57-68% missing); infarction stage is left out
     # because it is only recorded for MI patients, so it would leak the label.
+    if signal_only:  # ablation: what can the ECG alone do, without age and sex?
+        X = X.drop(columns=["age", "sex"])
 
     Y = df[SUPERCLASSES]
     test = df["strat_fold"] == 10
@@ -173,7 +194,7 @@ def plot_model_comparison(scores: pd.DataFrame, summary: pd.DataFrame,
     ax.set_ylim(0.5, 1.0)
     ax.set_ylabel("ROC AUC (test fold)")
     ax.set_title("Model comparison per diagnosis (0.5 = chance, 1.0 = perfect; "
-                 "bars on Macro = 95% CI)")
+                 f"bars on Macro = 95% CI){RUN['note']}")
     ax.legend(frameon=False, ncol=len(models), fontsize=8.5,
               loc="upper center", bbox_to_anchor=(0.5, -0.1))
     save(fig, out_dir, "model_comparison.png")
@@ -193,7 +214,7 @@ def plot_roc_curves(Y_test: pd.DataFrame, probs: dict, out_dir: Path) -> None:
         ax.legend(frameon=False, fontsize=7, loc="lower right")
         ax.set_aspect("equal")
     axes[0].set_ylabel("True positive rate")
-    fig.suptitle("ROC curves on the test fold (legend = AUC)", y=1.02)
+    fig.suptitle(f"ROC curves on the test fold (legend = AUC){RUN['note']}", y=1.02)
     save(fig, out_dir, "roc_curves.png")
 
 
@@ -212,7 +233,8 @@ def plot_confusion(Y_test: pd.DataFrame, P: pd.DataFrame, model: str,
         ax.set_xlabel("Predicted")
         ax.set_title(c, color=CLASS_COLORS[c], fontweight="bold")
     axes[0].set_ylabel("Actual")
-    fig.suptitle(f"Confusion matrices, {model}, test fold (threshold 0.5)", y=1.04)
+    fig.suptitle(f"Confusion matrices, {model}, test fold (threshold 0.5)"
+                 f"{RUN['note']}", y=1.04)
     save(fig, out_dir, "confusion_matrices.png")
 
 
@@ -226,7 +248,7 @@ def feature_importance(fitted: dict, X_test, Y_test, model: str,
         for f, mean, sd in zip(X_test.columns, r.importances_mean, r.importances_std):
             rows.append({"diagnosis": c, "feature": f, "auc_drop": mean, "sd": sd})
     imp = pd.DataFrame(rows)
-    imp.to_csv(out_res / "feature_importance.csv", index=False)
+    imp.to_csv(out_res / tagged("feature_importance.csv"), index=False)
 
     fig, axes = plt.subplots(1, 5, figsize=(17, 3.9))
     for ax, c in zip(axes, SUPERCLASSES):
@@ -237,7 +259,7 @@ def feature_importance(fitted: dict, X_test, Y_test, model: str,
         ax.set_xlabel("Drop in AUC when shuffled")
         ax.tick_params(axis="y", labelsize=8.5)
     fig.suptitle(f"Top {top} features per diagnosis ({model}, permutation "
-                 "importance on the test fold)", y=1.03)
+                 f"importance on the test fold){RUN['note']}", y=1.03)
     save(fig, out_fig, "feature_importance.png")
 
 
@@ -250,12 +272,18 @@ def main() -> None:
     parser.add_argument("--features", type=Path, default=Path("data/features.csv"))
     parser.add_argument("--figures", type=Path, default=Path("figures"))
     parser.add_argument("--results", type=Path, default=Path("results"))
+    parser.add_argument("--signal-only", action="store_true",
+                        help="leave out age and sex, to measure what the ECG "
+                             "features achieve on their own")
     args = parser.parse_args()
     args.figures.mkdir(exist_ok=True)
     args.results.mkdir(exist_ok=True)
+    if args.signal_only:
+        RUN.update(suffix="_signal_only", note="\n(signal features only: no age or sex)")
 
-    X_train, X_test, Y_train, Y_test = load_data(args.features)
-    print(f"Train: {len(X_train):,} ECGs (folds 1-9)  |  "
+    X_train, X_test, Y_train, Y_test = load_data(args.features, args.signal_only)
+    mode = "SIGNAL-ONLY run (no age or sex)" if args.signal_only else "Full run"
+    print(f"{mode}\nTrain: {len(X_train):,} ECGs (folds 1-9)  |  "
           f"Test: {len(X_test):,} ECGs (fold 10)  |  {X_train.shape[1]} features\n")
 
     probs, fitted_all, rows = {}, {}, []
@@ -275,7 +303,7 @@ def main() -> None:
         print(f"  {name:<22} trained in {time.time() - start:5.1f} s")
 
     scores = pd.DataFrame(rows).set_index(["model", "diagnosis"])
-    scores.round(4).to_csv(args.results / "model_scores.csv")
+    scores.round(4).to_csv(args.results / tagged("model_scores.csv"))
 
     summary = []
     for name, P in probs.items():
@@ -285,7 +313,7 @@ def main() -> None:
                         "ci_low": lo, "ci_high": hi,
                         "macro_f1": scores.loc[name, "f1"].mean()})
     summary = pd.DataFrame(summary).set_index("model")
-    summary.round(4).to_csv(args.results / "model_summary.csv")
+    summary.round(4).to_csv(args.results / tagged("model_summary.csv"))
 
     best = summary["macro_auc"].idxmax()
     print("\nTest-fold results (macro AUC with 95% bootstrap CI):")
@@ -303,6 +331,32 @@ def main() -> None:
     print("  computing feature importance (takes a minute)...")
     feature_importance(fitted_all[best], X_test, Y_test, best,
                        args.figures, args.results)
+
+    if args.signal_only:
+        compare_with_full_run(scores, summary, args.results)
+
+
+def compare_with_full_run(scores: pd.DataFrame, summary: pd.DataFrame,
+                          results: Path) -> None:
+    """Put the signal-only AUCs next to the full run's, if that run exists."""
+    full_path = results / "model_scores.csv"
+    if not full_path.exists():
+        print("\n(Run without --signal-only first to get the side-by-side comparison.)")
+        return
+    full = pd.read_csv(full_path, index_col=["model", "diagnosis"])["auc"]
+    table = pd.DataFrame({"auc_with_age_sex": full,
+                          "auc_signal_only": scores["auc"]})
+    table["difference"] = table["auc_with_age_sex"] - table["auc_signal_only"]
+    table.round(4).to_csv(results / "demographics_effect.csv")
+
+    macro = table.groupby(level="model")[["auc_with_age_sex", "auc_signal_only"]].mean()
+    macro["difference"] = macro["auc_with_age_sex"] - macro["auc_signal_only"]
+    print("\nHow much do age and sex add? (macro AUC, test fold)")
+    print(macro.loc[summary.index].round(3).to_string())
+    print("\nPer diagnosis, best model by full-run AUC:")
+    best_full = full.groupby(level="model").mean().idxmax()
+    print(table.loc[best_full].loc[SUPERCLASSES].round(3).to_string())
+    print(f"\n  saved {results / 'demographics_effect.csv'}")
 
 
 if __name__ == "__main__":

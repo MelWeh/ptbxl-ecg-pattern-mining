@@ -39,4 +39,5 @@ python src/build_features.py --data-dir data/ptb-xl
 python src/explore.py
 python src/mine_patterns.py --k 3
 python src/train_models.py
+python src/train_models.py --signal-only   # ablation: no age or sex
 ```

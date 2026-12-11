@@ -1,0 +1,21 @@
+model,diagnosis,auc_with_age_sex,auc_signal_only,difference
+Logistic regression,NORM,0.8391,0.7993,0.0398
+Logistic regression,MI,0.7933,0.7679,0.0254
+Logistic regression,STTC,0.7468,0.6928,0.054
+Logistic regression,CD,0.7962,0.7923,0.0039
+Logistic regression,HYP,0.8479,0.8386,0.0093
+Random forest,NORM,0.8584,0.8304,0.028
+Random forest,MI,0.8354,0.82,0.0154
+Random forest,STTC,0.7525,0.719,0.0335
+Random forest,CD,0.8292,0.8238,0.0054
+Random forest,HYP,0.8663,0.8626,0.0037
+Gradient boosting,NORM,0.8577,0.8302,0.0275
+Gradient boosting,MI,0.8236,0.8151,0.0085
+Gradient boosting,STTC,0.7615,0.7215,0.04
+Gradient boosting,CD,0.8261,0.8249,0.0012
+Gradient boosting,HYP,0.8727,0.8586,0.0141
+Neural network (MLP),NORM,0.8527,0.8268,0.0259
+Neural network (MLP),MI,0.8209,0.8183,0.0026
+Neural network (MLP),STTC,0.7574,0.7183,0.0391
+Neural network (MLP),CD,0.8247,0.8198,0.0049
+Neural network (MLP),HYP,0.8684,0.8575,0.0109

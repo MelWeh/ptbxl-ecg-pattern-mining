@@ -1,0 +1,21 @@
+model,diagnosis,auc,avg_precision,f1
+Logistic regression,NORM,0.8391,0.7855,0.749
+Logistic regression,MI,0.7933,0.5075,0.5778
+Logistic regression,STTC,0.7468,0.4948,0.5185
+Logistic regression,CD,0.7962,0.6094,0.5671
+Logistic regression,HYP,0.8479,0.5389,0.483
+Random forest,NORM,0.8584,0.8185,0.7565
+Random forest,MI,0.8354,0.6292,0.5899
+Random forest,STTC,0.7525,0.5071,0.4683
+Random forest,CD,0.8292,0.69,0.6051
+Random forest,HYP,0.8663,0.623,0.5816
+Gradient boosting,NORM,0.8577,0.8112,0.7592
+Gradient boosting,MI,0.8236,0.5903,0.5909
+Gradient boosting,STTC,0.7615,0.5212,0.5369
+Gradient boosting,CD,0.8261,0.6869,0.5996
+Gradient boosting,HYP,0.8727,0.6273,0.5409
+Neural network (MLP),NORM,0.8527,0.8065,0.7437
+Neural network (MLP),MI,0.8209,0.5834,0.5056
+Neural network (MLP),STTC,0.7574,0.5134,0.3738
+Neural network (MLP),CD,0.8247,0.6802,0.6058
+Neural network (MLP),HYP,0.8684,0.5992,0.5434

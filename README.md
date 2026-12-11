@@ -22,7 +22,7 @@ superclasses: NORM, MI, STTC, CD, HYP.
 | 1. Feature table | `src/build_features.py` | `data/features.csv` |
 | 2. Exploration | `src/explore.py` | `figures/*.png`, `results/dataset_summary.csv` |
 | 3. Clustering and association rules | `src/mine_patterns.py` | cluster and rule figures, `results/rules_*.csv`, `results/cluster_*.csv` |
-| 4. Classical models and feature importance | *coming next* | model comparison |
+| 4. Classical models and feature importance | `src/train_models.py` | model, ROC and importance figures, `results/model_*.csv` |
 
 ## Setup
 
@@ -37,5 +37,6 @@ Download and unzip PTB-XL (1.7 GB) into `data/ptb-xl/`, then:
 ```powershell
 python src/build_features.py --data-dir data/ptb-xl
 python src/explore.py
-python src/mine_patterns.py
+python src/mine_patterns.py --k 3
+python src/train_models.py
 ```

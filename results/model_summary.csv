@@ -1,0 +1,5 @@
+model,macro_auc,ci_low,ci_high,macro_f1
+Logistic regression,0.8047,0.7918,0.8151,0.5791
+Random forest,0.8284,0.8163,0.8385,0.6003
+Gradient boosting,0.8283,0.8169,0.8386,0.6055
+Neural network (MLP),0.8248,0.8141,0.835,0.5545
